@@ -5,25 +5,18 @@ const router = useRouter();
 
 const modules = [
     {
-        title : "Galeria de Imagenes",
-        description : "Administrar imagenes del hotel",
-        icon : "fa-solid fa-images",
-        route : "/admin/gallery",
-        accentBg : "bg-sky-100 text-sky-600 group-hover: bg-sky-600 group-hover: text-white",
-    },
-    {
-        title : "Reservas",
-        description : "Administrar reservas y huespedes",
-        icon : "fa-solid fa-calendar-check",
-        route : "/admin/reservations",
-        accentBg : "bg-emerald-100 text-emerald-600 group-hover: bg-emerald-600 group-hover: text-white",
-    },
-    {
         title : "Habitaciones",
         description : "Administrar habitaciones y tarifas",
         icon : "fa-solid fa-door-open",
         route : "/admin/rooms",
-        accentBg : "bg-amber-100 text-amber-600 group-hover: bg-amber-600 group-hover: text-white",
+        accentBg : "bg-sky-100 text-sky-600 group-hover:bg-sky-600 group-hover:text-white",
+    },
+    {
+        title : "Configuracion",
+        description : "Identidad del hotel, contacto y menú público",
+        icon : "fa-solid fa-gear",
+        route : "/admin/config",
+        accentBg : "bg-amber-100 text-amber-600 group-hover:bg-amber-600 group-hover:text-white",
     },
 ];
 </script>

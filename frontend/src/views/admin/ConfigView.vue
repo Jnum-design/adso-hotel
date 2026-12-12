@@ -19,7 +19,7 @@ const form = ref({
     address: "",
     phone: "", 
     email: "", 
-    logo_url: "/statics/images/logo.png",
+    logo_url: "/static/images/logo.jpg",
     google_maps_embed: "", 
     facebook_url: "", 
     instagram_url: "", 
@@ -52,10 +52,10 @@ const loadConfig = async () => {
             address: data.address || "",
             phone: data.phone || "", 
             email: data.email || "", 
-            logo_url: data.logo_url || "/statics/images/logo.png",
+            logo_url: data.logo_url || "/static/images/logo.jpg",
             google_maps_embed: data.google_maps_embed || "", 
             facebook_url: data.facebook_url || "", 
-            instagram_url: data. instagram_url || "", 
+            instagram_url: data.instagram_url || "", 
             check_in_time: data.check_in_time || "15:00", 
             check_out_time: data.check_out_time || "11:00",    
             social_networks: Array.isArray(data.social_networks) ? data.social_networks : [],
@@ -108,7 +108,7 @@ const handleLogoChange = async (event) => {
 
 
         Swal.fire({
-            icon: "succes",
+            icon: "success",
             title: "Logo actualizado",
             text: "La imágen del logo se subió y guardó correctamente",
             timer: 1800,
@@ -352,7 +352,7 @@ onMounted(() => {
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-                            Código / URL Google Maps Embeb
+                            Código / URL Google Maps Embed
                         </label>
                         <textarea 
                             v-model="form.google_maps_embed"
@@ -363,7 +363,7 @@ onMounted(() => {
                     </div>
                 </div>
             </div>
-            <!--Munú del home y Redes sociales adicionales (listas JSONB)-->
+            <!--Menú del home y Redes sociales adicionales (listas JSONB)-->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="rounded-2xl bg-white border border-slate-100 p-6 shadow-sm space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">

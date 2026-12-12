@@ -65,4 +65,5 @@ La aplicación queda disponible en `http://127.0.0.1:5173`.
 - Home público con las habitaciones en promoción (solo `discount_percent > 0`).
 - Listado público de habitaciones.
 - Detalle de cada habitación con imágenes, amenidades y precios con descuento.
-- Panel administrativo para gestionar habitaciones, configuración y galería.
+- Galería pública de imágenes del hotel.
+- Panel administrativo para gestionar habitaciones y configuración del sitio.

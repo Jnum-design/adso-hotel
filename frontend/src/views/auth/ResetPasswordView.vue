@@ -56,7 +56,7 @@ const handleResetPassword = async () => {
             icon: "success",
             title: "¡Contraseña actualizada!",
             text: 
-                response.message || 
+                res.message || 
                 "Tu contraseña ha sido restablecida correctamente. Ya puedes iniciar sesión.",
             confirmButtonColor: "#0284c7",
         });

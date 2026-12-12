@@ -14,7 +14,7 @@ export const fetchRoomById = async (roomId) => {
 
 //Crear una habitación
 export const createRoom = async (roomData) => {
-    const response = apiClient.post("/rooms/", roomData);
+    const response = await apiClient.post("/rooms/", roomData);
     return response.data;
 }
 
@@ -35,7 +35,7 @@ export const uploadRoomImages = async (files) => {
     for (const file of files) {
         formData.append("files", file);
     }
-    const response = await apiClient.post("gallery/upload-multiple", formData, {
+    const response = await apiClient.post("/gallery/upload-multiple", formData, {
         headers: {
             "Content-Type": undefined,
         },

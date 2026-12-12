@@ -29,6 +29,7 @@ const defaultForm = () => ({
     amenities: [],
     status: "disponible",
     images: [],
+    discount_percent: 0,
 });
 
 const form = ref(defaultForm());
@@ -67,8 +68,8 @@ const filteredRooms = computed(() => {
         const query = searchQuery.value.toLowerCase().trim();
         const matchesQuery =
             !query ||
-            room.room_number.toLowerCase().includes(query) ||
-            room.type.toLowerCase().includes(query) ||
+            (room.room_number || "").toLowerCase().includes(query) ||
+            (room.type || "").toLowerCase().includes(query) ||
             (room.description && room.description.toLowerCase().includes(query));
         return matchesStatus && matchesQuery;
     });
@@ -81,7 +82,7 @@ const loadRooms = async () => {
     } catch (error) {
         Swal.fire({
             icon: "error",
-            tittle: "Error al cargar",
+            title: "Error al cargar",
             text: error.response?.data?.detail || "No se pudierpm obtener las habitaciones",
             confirmButtonColor: "#0284c7",
         })
@@ -110,6 +111,7 @@ const openEditModal = (room) => {
         amenities: Array.isArray(room.amenities) ? [...room.amenities] : [],
         status: room.status,
         images: Array.isArray(room.images) ? [...room.images] : [],
+        discount_percent: Number(room.discount_percent || 0),
     };
     newAmenity.value = "";
     isModalOpen.value = true;
@@ -144,7 +146,7 @@ const triggerImageUpload = () => {
     fileInput.value?.click();
 }
 
-const handleImageSelected = async () => {
+const handleImageSelected = async (event) => {
     const files = Array.from(event.target.files || []);
     if(files.length === 0) return;
 
@@ -178,25 +180,17 @@ const handleSaveRoom = async () => {
         });
         return;
     }
-    if (Number(form.value.price_per_night) <= 0){
-        Swal.fire({
-            icon: "warning",
-            title: "Campos incompletos",
-            text: "Ingrese un precio mayor a cero.",
-            confirmButtonColor: "#0284c7",
-        });
-        return;
-    }
     isSaving.value = true;
     const payload = {
-        room_number: form.room_number.trim(),
+        room_number: form.value.room_number.trim(),
         type: form.value.type,
-        description: form.value.description.trim(),
-        price_per_night: Number(form.price_per_night),
+        description: (form.value.description || "").trim(),
+        price_per_night: Number(form.value.price_per_night),
         capacity: Number(form.value.capacity),
         amenities: form.value.amenities,
         status: form.value.status,
         images: form.value.images,
+        discount_percent: Math.min(100, Math.max(0, Number(form.value.discount_percent) || 0)),
     }
     try {
       if(isEditing.value) {
@@ -230,6 +224,39 @@ const handleSaveRoom = async () => {
     } finally {
         isSaving.value = false;
     };
+};
+
+const handleDeleteRoom = async (room) => {
+    const result = await Swal.fire({
+        icon: "warning",
+        title: `¿Eliminar habitación #${room.room_number}?`,
+        text: "¿Está seguro que desea eliminar la habitación? Esta acción no se puede deshacer.",
+        showCancelButton: true,
+        cancelButtonColor: "#64748b",
+        cancelButtonText: "Cancelar",
+        confirmButtonText: "Si, eliminar",
+        confirmButtonColor: "#dc2626",
+    });
+    if (!result.isConfirmed) return;
+
+    try {
+        await deleteRoom(room.id);
+        rooms.value = rooms.value.filter((r) => r.id !== room.id)
+        Swal.fire({
+            icon: "success",
+            title: "Eliminada",
+            text: "La habitacion fue eliminada correctamente.",
+            time: 1500,
+            showConfirmButton: false,
+        });
+    } catch (error) {
+        Swal.fire({
+            icon: "error",
+            title: "Error al eliminar",
+            text: error.response?.data?.detail || "No se pudo eliminar la habitación",
+            confirmButtonColor: "#0284c7",
+        });
+    }
 };
 
 onMounted(() => {
@@ -294,7 +321,7 @@ onMounted(() => {
             <p>Crea una nueva habitación o ajusta los filtros de búsqueda</p>
         </div>
         <!--tabla de habitaciones-->
-        <div  class="overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm ">
+        <div  v-else class="overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm ">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -307,7 +334,7 @@ onMounted(() => {
                             <th class="py-3.5 px-4">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody class="divide y divide-slate-100 text-sm">
+                    <tbody class="divide-y divide-slate-100 text-sm">
                         <tr
                             v-for="room in filteredRooms"
                             :key="room.id"
@@ -316,7 +343,7 @@ onMounted(() => {
                             <!--Foto +  Número-->
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="py-12 w-16 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                                    <div class="h-12 w-16 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                                         <img
                                             v-if="room.images && room.images.length > 0"
                                             :src="getImagesUrl(room.images[0])"
@@ -327,7 +354,7 @@ onMounted(() => {
                                     </div>
                                     <div>
                                         <span class="font-bold text-slate-800"># {{ room.room_number }}</span>
-                                        <p class="text-xs text-slate-400 line-clamp-1 max-xs">
+                                        <p class="text-xs text-slate-400 line-clamp-1">
                                             {{ room.description || "Sin descripcion" }}
                                         </p>
                                     </div>
@@ -340,13 +367,19 @@ onMounted(() => {
                             <!--Capacidad-->
                             <td class="py-3 px-4 text-slate-600">
                                <span>
-                                <i class="fa-solid- fa-user-group text-xs text-slate-400"></i>
-                                {{ room.capacity }} {{ room.capacity === 1 ? "persona:" : "personas" }}
+                                <i class="fa-solid fa-user-group text-xs text-slate-400"></i>
+                                {{ room.capacity }} {{ room.capacity === 1 ? "persona" : "personas" }}
                                </span> 
                             </td>
                             <!--Precio-->
                             <td class="py-3 px-4 font-semibold text-slate-800">
-                               {{ formatCurrency(room.price_per_night) }} 
+                               {{ formatCurrency(room.price_per_night) }}
+                               <span
+                                   v-if="Number(room.discount_percent) > 0"
+                                   class="ml-1 inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700"
+                               >
+                                   -{{ room.discount_percent }}%
+                               </span>
                             </td>
                             <!--Estado-->
                             <td class="py-3 px-4">
@@ -361,11 +394,18 @@ onMounted(() => {
                             <td class="py-3 px-4 text-right space-x-2">
                                 <button
                                     type="button"
-                                    @click="openEditModal"
+                                    @click="openEditModal(room)"
+                                    class="inline-flex items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-2 text-sky-600 hover:bg-sky-600 hover:text-white transition-colors"
+                                    title="Editar habitación"
                                 >
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button>
+                                <button
+                                    type="button"
+                                    @click="handleDeleteRoom(room)"
+                                    class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                                    title="Eliminar habitación"
+                                >
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </td>
@@ -377,7 +417,7 @@ onMounted(() => {
         <!--Modal crear / crear habitaciones-->
         <div
             v-if="isModalOpen"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 background-blur-xs p-4 overflow-y-auto"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto"
         >
             <div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-100 overflow-hidden my-8">
                 <!--header modal-->
@@ -414,7 +454,7 @@ onMounted(() => {
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
                                 Tipo *
                             </label>
-                            <select class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
+                            <select v-model="form.type" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
                                 <option v-for="t in roomTypes" :key="t" :value="t">{{ t }}</option>
                             </select>
                         </div>
@@ -423,12 +463,12 @@ onMounted(() => {
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
                                 Estado *
                             </label>
-                            <select class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
+                            <select v-model="form.status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
                                 <option v-for="st in roomStatuses" :key="st.value" :value="st.value">{{ st.label }}</option>
                             </select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <!--Precio por noche-->
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
@@ -456,6 +496,21 @@ onMounted(() => {
                                 max="20"
                                 step="any"
                                 required
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                            />
+                        </div>
+                        <!--Descuento-->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
+                                Descuento (%)
+                            </label>
+                            <input
+                                v-model="form.discount_percent"
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="1"
+                                placeholder="0"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200"
                             />
                         </div>
@@ -523,7 +578,7 @@ onMounted(() => {
                             >
                                 <i v-if="isUploading" class="fa-solid fa-circle-notch fa-spin"></i>
                                 <i v-else class="fa-solid fa-cloud-arrow-up"></i>
-                                <span>{{ isUploading ? "Subuendo..." : "Subir imagen"}}</span>
+                                <span>{{ isUploading ? "Subiendo..." : "Subir imagen"}}</span>
                             </button>
                             <input
                                 class="hidden"
@@ -551,7 +606,7 @@ onMounted(() => {
                                 <button
                                     type="button"
                                     @click="removeRoomImages(idx)"
-                                    class="absolute top-1 rigiht-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white text-xs opacity-90 hover:opacity-100 shadow"
+                                    class="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white text-xs opacity-90 hover:opacity-100 shadow"
                                     title="Remover imagen"
                                 >
                                     <i class="fa-solid fa-xmark"></i>
@@ -560,11 +615,11 @@ onMounted(() => {
                         </div>
                     </div>
                     <!--Botones de acción de la modal-->
-                    <div class flex items-center justify-end gap-3 border-t border-slate-100 pt-4>
+                    <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
                         <button
                             type="button"
                             @click="closeModal"
-                            class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-color"
+                            class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
                         >
                         Cancelar
                         </button>
@@ -573,7 +628,7 @@ onMounted(() => {
                             :disabled="isSaving || isUploading"
                             class="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 disabled:opacity-60"
                         >
-                            <i v-if="isSaving" class="fa-solid fa-circle.notch fa-spin"></i>
+                            <i v-if="isSaving" class="fa-solid fa-circle-notch fa-spin"></i>
                             <span>{{ isSaving ? "Guardando..." : isEditing? "Actualizar" : "Crear Habitaciónes" }}</span>
                         </button>
                     </div>

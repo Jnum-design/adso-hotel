@@ -27,7 +27,7 @@ def read_me(user: User = Depends(get_current_user)):
 
 @router.get("/admin")
 def admin_only(user: User = Depends(require_admin)):
-    return{f"message": "Bienvenido, admin"}
+    return {"message": "Bienvenido, admin"}
 
 @router.get("/", response_model=List[UserResponse])
 def get_users(

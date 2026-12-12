@@ -1,7 +1,16 @@
 from sqlalchemy.orm import Session
 from typing import Optional
+from pathlib import Path
+import re
 from models.room_model import Room
 from services.media_services import delete_image
+
+# Solo eliminamos archivos subidos por la aplicación (UUID), no las imágenes
+# de ejemplo que vienen incluidas con el proyecto.
+_UPLOADED_IMAGE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$",
+    re.IGNORECASE,
+)
 
 def get_rooms(
         db: Session,
@@ -62,5 +71,6 @@ def delete_room(db: Session, room_id: int) -> bool:
     db.commit()
 
     for img_url in images_to_delete:
-        delete_image(img_url)
+        if _UPLOADED_IMAGE.match(Path(img_url).name):
+            delete_image(img_url)
     return True

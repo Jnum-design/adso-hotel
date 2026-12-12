@@ -129,7 +129,7 @@ def main():
                 ),
                 menu=[
                     {"title": "Inicio", "path": "/"},
-                    {"title": "habitaciones", "path": "/rooms"},
+                    {"title": "Habitaciones", "path": "/rooms"},
                     {"title": "Galeria", "path": "/gallery"},
                 ],
                 social_networks=[],

@@ -20,24 +20,9 @@ const menuItems = [
         icon: "fa-solid fa-gauge-high"
     },
     {
-        label: "Galeria",
-        path: "/admin/gallery",
-        icon: "fa-solid fa-images"
-    },
-    {
-        label: "Reservas",
-        path: "/admin/reservations",
-        icon: "fa-solid fa-calendar-check"
-    },
-    {
         label: "Habitaciones",
         path: "/admin/rooms",
         icon: "fa-solid fa-door-open"
-    },
-    {
-        label: "Usuarios",
-        path: "/admin/users",
-        icon: "fa-solid fa-users"
     },
     {
         label: "Configuracion",

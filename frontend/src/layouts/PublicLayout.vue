@@ -20,6 +20,13 @@ const menuItems = computed(() => {
     ];
 });
 
+const logoUrl = computed(() => {
+    const logo = site.value?.logo_url;
+    if (!logo) return '';
+    if (logo.startsWith('http')) return logo;
+    return `${base}${logo}`;
+});
+
 const resolveSocialIcon = (icon) => {
     if(!icon) return 'fa-solid fa-globe';
     if(!icon.startsWith('fa-')) return icon;
@@ -93,7 +100,7 @@ onMounted (async() => {
           >
             <img
               v-if="site.logo_url"
-              :src="`${base}${site.logo_url}`"
+              :src="logoUrl"
               alt="Logo"
               class="h-10 w-10 object-contain rounded"
             />

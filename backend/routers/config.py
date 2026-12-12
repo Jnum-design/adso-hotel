@@ -19,7 +19,7 @@ def _get_or_create_config(db:Session) -> SiteConfig:
             hotel_name = "ADSO Hotel",
             menu=[
                 {"title":"Inicio", "path": "/"},
-                {"title":"habitaciones", "path": "/rooms"},
+                {"title":"Habitaciones", "path": "/rooms"},
                 {"title":"Galeria", "path": "/gallery"}
             ],
             social_networks=[]
