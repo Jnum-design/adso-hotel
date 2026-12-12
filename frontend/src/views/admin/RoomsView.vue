@@ -359,7 +359,10 @@ onMounted(() => {
                             </td>
                             <!--Acciones-->
                             <td class="py-3 px-4 text-right space-x-2">
-                                <button>
+                                <button
+                                    type="button"
+                                    @click="openEditModal"
+                                >
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
                                 <button>
