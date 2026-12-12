@@ -228,7 +228,7 @@ const handleSaveRoom = async () => {
             confirmButtonColor: "#0284c7",
         })
     } finally {
-
+        isSaving.value = false;
     };
 };
 

@@ -36,6 +36,19 @@ La API queda disponible en `http://127.0.0.1:8000`.
 > ADD COLUMN IF NOT EXISTS discount_percent integer NOT NULL DEFAULT 0;
 > ```
 
+### Datos de ejemplo
+
+Para cargar las habitaciones, la configuración del sitio y un usuario administrador:
+
+```powershell
+python seed_data.py
+```
+
+Credenciales del administrador de ejemplo:
+
+- **Correo:** `admin@adsohotel.com`
+- **Contraseña:** `Admin123*`
+
 ## Frontend
 
 ```powershell
