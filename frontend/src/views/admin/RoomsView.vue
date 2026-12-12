@@ -105,8 +105,8 @@ const openEditModal = (room) => {
     form.value = {
         room_number: room.room_number,
         type: room.type,
-        description: room.description,
-        price_per_night: room.price_per_night,
+        description: room.description || "",
+        price_per_night: Number(room.price_per_night),
         capacity: room.capacity,
         amenities: Array.isArray(room.amenities) ? [...room.amenities] : [],
         status: room.status,
@@ -454,7 +454,10 @@ onMounted(() => {
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
                                 Tipo *
                             </label>
-                            <select v-model="form.type" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
+                            <select 
+                                v-model="form.type" 
+                                required
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
                                 <option v-for="t in roomTypes" :key="t" :value="t">{{ t }}</option>
                             </select>
                         </div>
@@ -463,7 +466,10 @@ onMounted(() => {
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
                                 Estado *
                             </label>
-                            <select v-model="form.status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
+                            <select 
+                                v-model="form.status" 
+                                required
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200 bg-white">
                                 <option v-for="st in roomStatuses" :key="st.value" :value="st.value">{{ st.label }}</option>
                             </select>
                         </div>
