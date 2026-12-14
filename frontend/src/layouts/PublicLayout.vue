@@ -40,6 +40,42 @@ const resolveSocialIcon = (icon) => {
     return map[icon] || 'fa-solid fa-globe';
 }
 
+// Redes sociales del footer: si el admin no ha registrado ninguna,
+// se muestran los enlaces generales a cada red social.
+const socialLinks = computed(() => {
+    const configured = (site.value?.social_networks || []).filter((network) => network?.url);
+
+    if (configured.length) {
+        return configured.map((network) => ({
+            name: network.name || 'Red social',
+            url: network.url,
+            icon: resolveSocialIcon(network.icon),
+            classes: 'bg-slate-800 hover:bg-sky-600',
+        }));
+    }
+
+    return [
+        {
+            name: 'Facebook',
+            url: 'https://www.facebook.com/',
+            icon: 'fa-brands fa-facebook-f',
+            classes: 'bg-[#1877F2] hover:bg-[#0f66d0]',
+        },
+        {
+            name: 'WhatsApp',
+            url: 'https://web.whatsapp.com/',
+            icon: 'fa-brands fa-whatsapp',
+            classes: 'bg-[#25D366] hover:bg-[#1ebe57]',
+        },
+        {
+            name: 'Instagram',
+            url: 'https://www.instagram.com/',
+            icon: 'fa-brands fa-instagram',
+            classes: 'bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] hover:opacity-90',
+        },
+    ];
+});
+
 // Convierte el enlace guardado en configuración a una URL que sí se puede embeber
 const mapSrc = computed(() => {
     const raw = (site.value?.google_maps_embed || '').trim();
@@ -206,17 +242,19 @@ onMounted (async() => {
 
 
             <!-- Redes Sociales -->
-            <div v-if="site.social_networks?.length" class="flex items-center gap-4 mt-4">
+            <div class="flex items-center gap-3 mt-4">
               <a
-                v-for="social in site.social_networks"
+                v-for="social in socialLinks"
                 :key="social.name"
                 :href="social.url"
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="social.name"
-                class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-200 hover:bg-sky-600 hover:text-white transition-colors"
+                :title="social.name"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm transition-colors"
+                :class="social.classes"
               >
-                <i :class="resolveSocialIcon(social.icon)"></i>
+                <i :class="social.icon"></i>
               </a>
             </div>
           </div>
