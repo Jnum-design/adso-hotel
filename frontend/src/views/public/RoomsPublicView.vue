@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { fetchRooms } from '@/services/roomService';
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000";
@@ -40,11 +40,25 @@ const finalPrice = (room) => {
     return Math.round(price * (100 - discount) / 100);
 };
 
+const PAGE_SIZE = 6;
+const visibleCount = ref(PAGE_SIZE);
+
+const totalRooms = computed(() => rooms.value.length);
+
+const visibleRooms = computed(() => rooms.value.slice(0, visibleCount.value));
+
+const hasMoreRooms = computed(() => visibleCount.value < totalRooms.value);
+
+const loadMore = () => {
+    visibleCount.value = Math.min(totalRooms.value, visibleCount.value + PAGE_SIZE);
+};
+
 const loadRooms = async () => {
     isLoading.value = true;
     errorMessage.value = "";
     try {
         rooms.value = await fetchRooms();
+        visibleCount.value = PAGE_SIZE;
     } catch (error) {
         errorMessage.value = error.response?.data?.detail || "No se pudieron cargar las habitaciones.";
     } finally {
@@ -80,9 +94,10 @@ onMounted(loadRooms);
             <p class="text-sm text-slate-500">Todavía no hay habitaciones registradas.</p>
         </div>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <template v-else>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <router-link
-                v-for="room in rooms"
+                v-for="room in visibleRooms"
                 :key="room.id"
                 :to="`/rooms/${room.id}`"
                 class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md hover:border-sky-300 transition-all"
@@ -155,5 +170,18 @@ onMounted(loadRooms);
                 </div>
             </router-link>
         </div>
+
+        <div v-if="hasMoreRooms" class="mt-8 text-center">
+            <button
+                type="button"
+                @click="loadMore"
+                class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-700"
+            >
+                <i class="fa-solid fa-circle-plus"></i>
+                Cargar más habitaciones
+                <span class="text-xs font-normal text-sky-100">({{ totalRooms - visibleCount }} restantes)</span>
+            </button>
+        </div>
+        </template>
     </section>
 </template>
