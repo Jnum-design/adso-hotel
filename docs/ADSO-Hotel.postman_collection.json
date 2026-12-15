@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "ADSO Hotel API",
+    "_postman_id": "adso-hotel-collection",
+    "description": "Colecci?n de pruebas para la API ADSO Hotel (FastAPI + JWT).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@adsohotel.com"
+    },
+    {
+      "key": "admin_password",
+      "value": "Admin123*"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login (OAuth2 Password)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{admin_email}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "if (json.access_token) { pm.collectionVariables.set('access_token', json.access_token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users - Me (protegido)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/users/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rooms - Listar (publico)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/rooms/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rooms",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rooms - Crear (admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_number\": \"999\",\n  \"type\": \"estandar\",\n  \"description\": \"Habitacion de prueba\",\n  \"price_per_night\": 150000,\n  \"capacity\": 2,\n  \"amenities\": [\n    \"WiFi\",\n    \"TV\"\n  ],\n  \"status\": \"disponible\",\n  \"images\": [],\n  \"discount_percent\": 0\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/rooms/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rooms",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rooms - Actualizar (admin)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"mantenimiento\",\n  \"discount_percent\": 10\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/rooms/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rooms",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rooms - Eliminar (admin)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/rooms/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rooms",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Auth - Register (guest)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"names\": \"Juan\",\n  \"surnames\": \"Prueba\",\n  \"document_type\": \"CC\",\n  \"document_number\": \"123456789\",\n  \"email\": \"juan.prueba@example.com\",\n  \"password\": \"Password123*\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      }
+    }
+  ]
+}
