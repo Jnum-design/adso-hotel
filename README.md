@@ -1,48 +1,19 @@
 # ADSO Hotel
 
-Proyecto de gesti?n hotelera (proyecto formativo ADSO) con stack:
+Aplicaci?n web para la gesti?n de un hotel (proyecto formativo).
 
-- **Backend:** Python 3.12 + FastAPI + SQLAlchemy + PostgreSQL
-- **Frontend:** Vue 3 (Composition API) + Vite + Tailwind CSS + Axios + Vue Router + Pinia
-- **Autenticaci?n:** OAuth2 Password + hashing de contrase?a (bcrypt) + JWT Bearer
-- **Pruebas API:** Swagger UI (`/docs`) y colecci?n Postman en `docs/`
+- **Backend:** FastAPI + SQLAlchemy + PostgreSQL
+- **Frontend:** Vue 3 + Vite + Tailwind CSS
+- **Autenticaci?n:** OAuth2 Password + JWT Bearer + hashing de contrase?a (bcrypt)
 
 ## Estructura
 
 ```text
 backend/    API REST (auth, usuarios, habitaciones, configuraci?n, galer?a)
 frontend/   Aplicaci?n web (vistas p?blicas y panel administrativo)
-docs/       Colecci?n Postman para pruebas de la API
-docker-compose.yml
 ```
 
-## 1) Ejecuci?n con Docker (recomendado para entrega)
-
-Requisitos: Docker Desktop.
-
-```powershell
-docker compose up --build
-```
-
-Servicios:
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8000
-- Swagger UI: http://localhost:8000/docs
-- PostgreSQL: localhost:5433 (usuario `postgres`, password `postgres`, db `dbhotel`)
-
-### Cargar datos de ejemplo (dentro del contenedor backend)
-
-```powershell
-docker compose exec backend python seed_data.py
-```
-
-Credenciales admin de ejemplo:
-- Correo: `admin@adsohotel.com`
-- Contrase?a: `Admin123*`
-
-## 2) Ejecuci?n local (sin Docker)
-
-### Backend
+## 1. Ejecutar el backend
 
 ```powershell
 cd backend
@@ -50,80 +21,50 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-```
-
-Ajusta `backend/.env` (especialmente `DATABASE_URL` y `SECRET_KEY`) y luego ejecuta:
-
-```powershell
 uvicorn main:app --reload
 ```
 
 API: http://127.0.0.1:8000  
 Swagger: http://127.0.0.1:8000/docs
 
-### Frontend
+> Ajusta `backend/.env` con tu conexi?n PostgreSQL (`DATABASE_URL`) y `SECRET_KEY`.
+
+## 2. Ejecutar el frontend
+
+En otra terminal:
 
 ```powershell
 cd frontend
 npm install
-Copy-Item .env.example .env
 npm run dev
 ```
 
-App: http://127.0.0.1:5173
+App: http://localhost:5173
 
-## 3) Migraciones (Alembic)
+> `frontend/.env` ya incluye `VITE_BACKEND_URL=http://127.0.0.1:8000`.
 
-El proyecto incluye configuraci?n de Alembic en `backend/alembic/`.
+## Datos de ejemplo
 
-> Nota: el backend actualmente crea tablas autom?ticamente al iniciar (`Base.metadata.create_all`) para facilitar la ejecuci?n local. Alembic queda listo para el flujo de migraciones exigido por la gu?a.
-
-Comandos (desde `backend/`, con venv activo y `.env` configurado):
+Con el entorno del backend activo:
 
 ```powershell
-alembic revision --autogenerate -m "initial"
-alembic upgrade head
+cd backend
+python seed_data.py
 ```
 
-## 4) Flujo de autenticaci?n JWT (para sustentaci?n)
+Credenciales admin de ejemplo:
+- Correo: `admin@adsohotel.com`
+- Contrase?a: `Admin123*`
 
-1. Registrar usuario (opcional): `POST /auth/register`
-2. Login OAuth2 Password: `POST /auth/login` (form-data `username`, `password`)
-3. Copiar `access_token` y usar en endpoints protegidos:
-   - Header: `Authorization: Bearer <token>`
-4. Probar endpoint protegido: `GET /users/me`
+## Funcionalidades principales
 
-En el frontend:
-- Login en `/login`
-- El token se guarda en `localStorage` y Axios lo env?a por interceptor
-- Las rutas `/admin/*` est?n protegidas con guard de Vue Router (requiere sesi?n y rol admin)
+- Login y registro (OAuth2/JWT).
+- Protecci?n de rutas de administraci?n en frontend (Vue Router) y backend (Bearer + rol admin).
+- CRUD de habitaciones y gesti?n de configuraci?n/galer?a.
+- Consumo de API REST desde Vue 3 con Axios.
 
-## 5) Pruebas de API (Postman / Insomnia)
+## Evidencias (punto 4 gu?a)
 
-Importar la colecci?n:
-- `docs/ADSO-Hotel.postman_collection.json`
-
-La colecci?n incluye:
-- Login OAuth2 (`/auth/login`) y guardado autom?tico del token (script de test en Postman)
-- `GET /users/me` (protegido)
-- CRUD de habitaciones (`/rooms`) con Bearer token
-- Registro de usuario
-
-Tambi?n puedes probar todo en Swagger UI: http://127.0.0.1:8000/docs
-
-## 6) Endpoints principales
-
-- `POST /auth/login` (OAuth2 Password, devuelve JWT)
-- `POST /auth/register`
-- `GET /users/me` (protegido)
-- `GET /rooms/` (p?blico) / `POST /PUT /DELETE /rooms/{id}` (admin)
-- `GET/PUT /config` (admin para escritura)
-- `GET/POST/DELETE /gallery` (admin para escritura)
-
-## 7) Notas de entrega (gu?a SENA)
-
-- Incluir este c?digo fuente (backend + frontend).
-- Incluir `docker-compose.yml` y Dockerfiles.
-- Incluir colecci?n Postman (`docs/`).
-- Incluir enlace al repositorio GitHub con commits.
-- Comprimir en un `.zip` con el nombre: `aplicativo_proyecto_NOMBRE_APELLIDO.zip` (sin incluir `node_modules`, `.venv`, `dist`, `__pycache__`).
+- **Conocimiento:** cuestionario t?cnico.
+- **Desempe?o:** sustentaci?n en vivo (integraci?n Vue 3 ? FastAPI, flujo JWT y consultas en PostgreSQL).
+- **Producto:** c?digo fuente funcional backend (FastAPI + PostgreSQL + OAuth2/JWT) y frontend (Vue 3 + Tailwind CSS).

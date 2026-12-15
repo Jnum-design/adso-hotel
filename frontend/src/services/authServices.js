@@ -21,28 +21,33 @@ export const login = async (credentials) => {
 
 export const getUserProfile = async () => {
     const response = await apiClient.get("/users/me")
-    return response.data;
+    const user = response.data;
+    if (user?.role) {
+        localStorage.setItem("role", user.role);
+    }
+    return user;
 };
 
 export const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("refresh_token");
-    localStorage.removeItem("token_type")
+    localStorage.removeItem("token_type");
+    localStorage.removeItem("role");
 };
 
-//Registro de usuario getComputedStyle (invitado)
+//Registro de usuario (invitado)
 export const register = async (userData) => {
     const response = await apiClient.post("/auth/register", userData);
     return response.data;
 };
 
-//Función para cuando olvido la contraseña
-export const ForgotPassword = async (email) => {
+//Funci?n para cuando olvido la contrase?a
+export const forgotPassword = async (email) => {
     const response = await apiClient.post("/auth/forgot-password", { email });
     return response.data;
 };
 
-//Restablecer contraseña con token
+//Restablecer contrase?a con token
 export const resetPassword = async (token, newPassword) => {
     const response = await apiClient.post("/auth/reset-password", {
         token,
